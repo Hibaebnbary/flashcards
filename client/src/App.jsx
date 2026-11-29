@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 
-// מסך הפתיחה הזה רק בודק שהקליינט, השרת ומסד הנתונים מחוברים.
-// בשלב 2 תחליפו אותו באפליקציה האמיתית.
 function App() {
   const [cards, setCards] = useState([]);
+  const [topic, setTopic] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   async function loadCards() {
     const res = await fetch('/api/cards');
@@ -14,35 +15,56 @@ function App() {
   useEffect(() => {
     loadCards();
   }, []);
-  const [topic, setTopic] = useState('');
 
   async function handleSubmit(event) {
     event.preventDefault();
-    await fetch('/api/cards', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ topic }),
-    });
-    setTopic('');
-    loadCards();
+    setError('');
+    setLoading(true);
+    try {
+      const res = await fetch('/api/cards', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ topic }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || 'שגיאה ביצירת הכרטיסיות');
+      }
+      setTopic('');
+      loadCards();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
     <main className="container">
+      <h1>כרטיסיות חכמות</h1>
       <form className="row" onSubmit={handleSubmit}>
-      <input type="text" value={topic} onChange={(e) => setTopic(e.target.value)} />
-      <button type="submit">צרי כרטיסיות</button>
-    </form>
+        <input
+          type="text"
+          value={topic}
+          onChange={(e) => setTopic(e.target.value)}
+          disabled={loading}
+        />
+        <button type="submit" disabled={loading}>
+          {loading ? 'יוצר…' : 'צרי כרטיסיות'}
+        </button>
+      </form>
 
-      <h1>הפתקים שלי</h1>
+      {error && <p className="error">{error}</p>}
+
       <ul>
         {cards.map((card) => (
-          <li key={card.id}>{card.topic}: {card.question} - {card.answer}</li>
+          <li key={card.id}>
+            {card.topic}: {card.question} - {card.answer}
+          </li>
         ))}
       </ul>
     </main>
   );
 }
-
 
 export default App;
