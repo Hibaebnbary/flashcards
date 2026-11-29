@@ -31,18 +31,24 @@ app.get('/api/cards', (req, res) => {
 });
 
 app.post('/api/cards', async (req, res) => {
-  const topic = req.body?.topic;
-
+  const { topic } = req.body;
   if (!topic) {
     return res.status(400).json({ error: 'topic is required' });
   }
-  const cards = await generateCards(topic);
-  for (const card of cards){
-    db.prepare('INSERT INTO cards (topic, question, answer) VALUES (?, ?, ?)').run(topic, card.question, card.answer);
+
+  try {
+    const cards = await generateCards(topic);
+    for (const card of cards) {
+      db.prepare('INSERT INTO cards (topic, question, answer) VALUES (?, ?, ?)').run(topic, card.question, card.answer);
+    }
+    res.status(201).json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    return res.status(502).json({ error: 'Failed to generate cards' });
   }
-  
-  res.status(201).json({ ok: true });
-})
+});
+
+
 
 app.listen(PORT, () => {
   console.log(`Server is running on http://localhost:${PORT}`);
