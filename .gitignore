@@ -1,0 +1,17 @@
+# חבילות מותקנות
+node_modules/
+
+# סודות - אסור שיגיעו ל-commit!
+.env
+.env.local
+
+# קובץ מסד הנתונים המקומי
+server/data/
+
+# תוצרי build
+dist/
+
+# מערכת הפעלה / עורך
+.DS_Store
+.vscode/
+.idea/
