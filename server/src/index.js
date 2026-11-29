@@ -1,6 +1,8 @@
 import './env.js';
 import express from 'express';
 import { db } from './db.js';
+import { generateCards } from './llm.js';
+
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -18,7 +20,29 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+app.get('/api/hello', (req, res) => {
+  // res.json({ message: 'שלום!' });
+  res.json(new Date().toLocaleTimeString());
+});
 // TODO (שלב 1): הוסיפו כאן את ה-routes שלכן
+app.get('/api/cards', (req, res) => {
+  const cards = db.prepare('SELECT * FROM cards ORDER BY id DESC').all();
+  res.json(cards);
+});
+
+app.post('/api/cards', async (req, res) => {
+  const topic = req.body?.topic;
+
+  if (!topic) {
+    return res.status(400).json({ error: 'topic is required' });
+  }
+  const cards = await generateCards(topic);
+  for (const card of cards){
+    db.prepare('INSERT INTO cards (topic, question, answer) VALUES (?, ?, ?)').run(topic, card.question, card.answer);
+  }
+  
+  res.status(201).json({ ok: true });
+})
 
 app.listen(PORT, () => {
   console.log(`Server is running on http://localhost:${PORT}`);

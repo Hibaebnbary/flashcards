@@ -13,3 +13,11 @@ export const db = new DatabaseSync(path.join(dataDir, 'app.db'));
 db.exec('PRAGMA foreign_keys = ON');
 
 // TODO (שלב 1): צרו כאן את הטבלאות עם db.exec(`CREATE TABLE IF NOT EXISTS ...`)
+db.exec(`
+  CREATE TABLE IF NOT EXISTS cards (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    topic TEXT NOT NULL, 
+    question TEXT NOT NULL,
+    answer TEXT NOT NULL
+  )
+`);
