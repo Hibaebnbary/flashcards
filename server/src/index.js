@@ -48,8 +48,14 @@ app.post('/api/cards', async (req, res) => {
   }
 });
 
+app.delete('/api/cards/:id', (req, res) => {
+  db.prepare('DELETE FROM cards WHERE id = ?').run(req.params.id);
+  res.status(204).end();
+});
+
 
 
 app.listen(PORT, () => {
   console.log(`Server is running on http://localhost:${PORT}`);
 });
+
