@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import Flashcard from './Flashcard.jsx';
+
 
 function App() {
   const [cards, setCards] = useState([]);
@@ -38,6 +40,10 @@ function App() {
       setLoading(false);
     }
   }
+  async function handleDelete(id) {
+    await fetch(`/api/cards/${id}`, { method: 'DELETE' });
+    loadCards();
+  }
 
   return (
     <main className="container">
@@ -56,13 +62,21 @@ function App() {
 
       {error && <p className="error">{error}</p>}
 
-      <ul>
-        {cards.map((card) => (
-          <li key={card.id}>
-            {card.topic}: {card.question} - {card.answer}
-          </li>
-        ))}
-      </ul>
+      <div className="cards-grid">
+      {cards.map((card) => (
+        <div key={card.id} className="card-wrap">
+          <Flashcard question={card.question} answer={card.answer} />
+          <button
+            className="small danger"
+            onClick={() => handleDelete(card.id)}
+          >
+            מחיקה
+          </button>
+        </div>
+      ))}
+    </div>
+
+
     </main>
   );
 }
